@@ -32,6 +32,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          protocol: tcp6
+          version: "1.8.2"
           script: |
             rm -rf ${{ secrets.SSH_SERVER_LOCATION }}*
             
@@ -42,6 +44,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          protocol: tcp6
+          version: "1.8.2"
           source: "dist/*"
           target: ${{ secrets.SSH_SERVER_LOCATION }}
           strip_components: 1
