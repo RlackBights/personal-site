@@ -24,6 +24,26 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+      - name: Debug IPv6
+        run: |
+          echo "Host: ${{ secrets.SSH_HOST }}"
+          getent ahosts ${{ secrets.SSH_HOST }}
+      
+          echo "IPv6 routes:"
+          ip -6 route || true
+      
+          echo "SSH version:"
+          ssh -V
+      
+          echo "Testing raw SSH..."
+          ssh -6 \
+            -vvv \
+            -o StrictHostKeyChecking=no \
+            -o UserKnownHostsFile=/dev/null \
+            -o ConnectTimeout=10 \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+            exit
         
       - name: Clean remote directory
         uses: appleboy/ssh-action@v1.2.0
