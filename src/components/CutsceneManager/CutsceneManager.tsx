@@ -8,10 +8,10 @@ function lerp(x: number, y: number, d: number) {
 }
 
 export default function CutsceneManager({ children }: { children: React.ReactNode }) {
-    const [cutsceneValues, setCutsceneValues] = useState<any>({isCutscenePlaying: true});
+    const [cutsceneValues, setCutsceneValues] = useState<any>({isCutscenePlaying: true, disableControls: false});
     const [userInteracted, setUserInteracted] = useState(false);
     let playCutscene = false;
-    const skipCutscene = false;
+    const skipCutscene = true;
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -43,7 +43,8 @@ export default function CutsceneManager({ children }: { children: React.ReactNod
             cutsceneValues.bgmusic.current.play();
             setCutsceneValues((curr: any) => ({
                 ...curr,
-                isCutscenePlaying: false
+                isCutscenePlaying: false,
+                // disableControls: false
             }));
         } else if (cutsceneValues.cutsceneCameraRef && cutsceneValues.vignetteOpacityRef && cutsceneValues.titleRef && !playCutscene && !skipCutscene && userInteracted && cutsceneValues.isCutscenePlaying) {
             playCutscene = true;
@@ -87,7 +88,8 @@ export default function CutsceneManager({ children }: { children: React.ReactNod
 
                             setCutsceneValues((curr: any) => ({
                                 ...curr,
-                                isCutscenePlaying: false
+                                isCutscenePlaying: false,
+                                // disableControls: false
                             }));
 
                             console.log("Cutscene finished");

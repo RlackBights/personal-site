@@ -8,6 +8,7 @@ import { CutsceneContext } from "../CutsceneManager/CutsceneManager";
 import Footstep1 from '../../assets/audio/footstep_1.mp3'
 import Footstep2 from '../../assets/audio/footstep_2.mp3'
 import Footstep3 from '../../assets/audio/footstep_3.mp3'
+import { ItRemembers, type PlayerValues } from "../It/It";
 
 export function Player() {
   const ecctrlRef = useRef<any>(null);
@@ -18,6 +19,10 @@ export function Player() {
   const teleports = useRef(0);
   const amountMoved = useRef(0);
 
+  const menuContext = useContext(MenuContext);
+  const cutsceneContext = useContext(CutsceneContext);
+  const It = useContext(ItRemembers);
+
   const [, getKeys] = useKeyboardControls();
 
   const cameraForward = useRef(new THREE.Vector3());
@@ -25,9 +30,6 @@ export function Player() {
   const buffers = useLoader(THREE.AudioLoader, [Footstep1, Footstep2, Footstep3])
 
   let menuLock = false;
-
-  const menuContext = useContext(MenuContext)
-  const cutsceneContext = useContext(CutsceneContext)
 
   useEffect(() => {
     cutsceneContext.setCutsceneValues((curr: any) => {
@@ -48,7 +50,7 @@ export function Player() {
         menu
       } = getKeys();
 
-      if (!menuContext.isMenuOpen && !cutsceneContext.cutsceneValues.isCutscenePlaying) ecctrlRef.current?.setMovement({
+      if (!menuContext.isMenuOpen && !cutsceneContext.cutsceneValues.disableControls) ecctrlRef.current?.setMovement({
         forward,
         backward,
         leftward,
@@ -62,8 +64,7 @@ export function Player() {
       
       if (amountMoved.current > 20) {
         if (audioRef.current.isPlaying) audioRef.current.stop();
-        // audioRef.current.setVolumem(0.1);
-        console.log(audioRef.current);
+        
         const randomBuffer = buffers[Math.floor(Math.random() * buffers.length)];
         audioRef.current.setBuffer(randomBuffer)
         audioRef.current.play();
@@ -102,9 +103,8 @@ export function Player() {
 
     const targetPos = ecctrlRef.current.body.translation();
     
-    const playerProgress = -(currentLocation.current + teleports.current * 2);
-    // console.log(playerProgress);
-    
+    It!.distanceWalked.current += Math.abs(Math.abs(It!.playerProgress.current) - Math.abs((currentLocation.current + teleports.current * 2))) / 3;
+    It!.playerProgress.current = -(currentLocation.current + teleports.current * 2);    
 
     cameraRef.current.position.x = targetPos.x;
     cameraRef.current.position.y = targetPos.y + 0.75;
@@ -149,7 +149,7 @@ export function Player() {
         ref={audioRef}
       />
 
-      <PointerLockControls ref={pointerRef} pointerSpeed={menuContext.isMenuOpen || cutsceneContext.cutsceneValues.isCutscenePlaying ? 0 : 1} />
+      <PointerLockControls ref={pointerRef} pointerSpeed={menuContext.isMenuOpen || cutsceneContext.cutsceneValues.disableControls ? 0 : 1} />
     </>
   );
 }

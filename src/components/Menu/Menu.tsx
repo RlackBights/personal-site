@@ -54,7 +54,7 @@ export default function Menu()
                 {ascii2}
             </pre>
 
-            <audio style={{display: "none"}} src={BackgroundMusic} autoPlay={false} ref={bgmusic} />
+            <audio id='bgmusic' style={{display: "none"}} src={BackgroundMusic} autoPlay={false} ref={bgmusic} />
         </>
     )
 }
