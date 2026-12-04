@@ -48,17 +48,18 @@ export function Player() {
         rightward,
         run,
         menu
-      } = getKeys();
+      } = (!cutsceneContext.cutsceneValues.disableControls) ? getKeys() : {backward: false, forward: false, leftward: false, menu: false, rightward: false, run: false};
 
-      if (!menuContext.isMenuOpen && !cutsceneContext.cutsceneValues.disableControls) ecctrlRef.current?.setMovement({
-        forward,
-        backward,
-        leftward,
-        rightward,
-        run,
-      });
+      if (!menuContext.isMenuOpen && !cutsceneContext.cutsceneValues.disableControls) 
+        ecctrlRef.current?.setMovement({
+          forward,
+          backward,
+          leftward,
+          rightward,
+          run,
+        });
       else ecctrlRef.current?.setMovement({forward: false, backward: false, leftward: false, rightward: false, run: false});
-
+      
       if (forward || backward || leftward || rightward)
         amountMoved.current += run ? 2 : 1;
       
@@ -68,7 +69,7 @@ export function Player() {
         const randomBuffer = buffers[Math.floor(Math.random() * buffers.length)];
         audioRef.current.setBuffer(randomBuffer)
         audioRef.current.play();
-        amountMoved.current = 0;
+        amountMoved.current -= 20;
       }
 
     }, 32);
@@ -78,7 +79,7 @@ export function Player() {
 
   useFrame((state, delta) => {
     if (!cameraRef.current || !ecctrlRef.current) return;
-
+    
     const dir = new THREE.Vector3();
     cameraRef.current.getWorldDirection(dir);
 
@@ -93,12 +94,15 @@ export function Player() {
     
     currentLocation.current = pos.z;
 
-    if (pos.y > 1) {
-      ecctrlRef.current.body.setTranslation(new THREE.Vector3(pos.x, pos.y - 1, pos.z + 2), true)
-      teleports.current -= 1;
-    } else if (pos.y < -1) {
-      ecctrlRef.current.body.setTranslation(new THREE.Vector3(pos.x, pos.y + 1, pos.z - 2), true)
-      teleports.current += 1;
+    if (!cutsceneContext.cutsceneValues.disableControls)
+    {
+      if (pos.y > 1) {
+        ecctrlRef.current.body.setTranslation(new THREE.Vector3(pos.x, pos.y - 1, pos.z + 2), true)
+        teleports.current -= 1;
+      } else if (pos.y < -1) {
+        ecctrlRef.current.body.setTranslation(new THREE.Vector3(pos.x, pos.y + 1, pos.z - 2), true)
+        teleports.current += 1;
+      }
     }
 
     const targetPos = ecctrlRef.current.body.translation();
@@ -108,7 +112,7 @@ export function Player() {
 
     cameraRef.current.position.x = targetPos.x;
     cameraRef.current.position.y = targetPos.y + 0.75;
-    cameraRef.current.position.z = targetPos.z;
+    cameraRef.current.position.z = targetPos.z;    
   }, -1);
 
 

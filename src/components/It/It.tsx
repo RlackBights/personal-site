@@ -15,13 +15,14 @@ export default function It({ children }: { children: React.ReactNode }) {
 
     const cutsceneContext = useContext(CutsceneContext);
     function SetPlayerControls(state: boolean) {
+        
         cutsceneContext.setCutsceneValues((curr: any) => {
             const newObj = {...curr, disableControls: !state};
             return newObj;
         });
     }
     
-    const [message, setMessage] = useState("HELLO");
+    const [message, setMessage] = useState("---");
     const distanceWalked = useRef(0);
     const playerProgress = useRef(0);
     const messageDuration = useRef(0);
@@ -31,9 +32,11 @@ export default function It({ children }: { children: React.ReactNode }) {
     const messageRef = useRef<any>(null);
 
     useEffect(() => {
+        if (message === "---") return (() => {});
         const audio = (document.querySelector('audio#bgmusic') as HTMLAudioElement)
         if (pauseAudio.current) audio.pause();
         messageRef.current.style.display = "flex";
+        
         SetPlayerControls(false);
         setTimeout(() => {
             audio.play();
@@ -68,7 +71,6 @@ export default function It({ children }: { children: React.ReactNode }) {
                 return undefined;
             }
 
-            // If this choice branches, keep resolving
             if (choice.choices) {
                 return resolveChoice(choice.choices, state);
             }
@@ -84,32 +86,25 @@ export default function It({ children }: { children: React.ReactNode }) {
                 choices: choices.current,
             };
 
-            console.log(state);
-
             for (const event of events) {
-                // Skip one-time events that have already fired
                 if (event.once && choices.current.has(event.id)) {
                     continue;
                 }
 
-                // Is the event eligible?
                 if (!event.when(state)) {
                     continue;
                 }
 
-                // Recursively find the final choice
                 const choice = resolveChoice(event.choices, state);
 
                 if (!choice) {
                     continue;
                 }
 
-                // Record which outcome happened
                 if (event.once) {
                     choices.current.set(event.id, choice.value ?? 0);
                 }
 
-                // Execute it if it has an action
                 processSignal(choice.signal?.(state));
 
                 if (choice.message) {

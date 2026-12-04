@@ -38,7 +38,7 @@ export const events: Event[] = [
         id: "started",
         once: true,
 
-        when: ({ time }) => time >= 30,
+        when: ({ time }) => time >= 10,
         choices: [
             {
                 when: ({ distance }) => distance <= 0.1,
